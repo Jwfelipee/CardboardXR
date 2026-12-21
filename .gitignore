@@ -75,3 +75,7 @@ crashlytics-build.properties
 # The app icon for your own builds (AppIcon.cs, Tools/release_ios.sh); not part of the repository
 /[Aa]ssets/_Project/Branding/
 /[Aa]ssets/_Project/Branding.meta
+
+# Copies of LICENSE and THIRD_PARTY_NOTICES.md that every build makes for the app's Licenses page (LicenseFiles.cs)
+/[Aa]ssets/_Project/UI/Resources/Licenses/
+/[Aa]ssets/_Project/UI/Resources/Licenses.meta

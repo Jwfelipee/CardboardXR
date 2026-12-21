@@ -217,6 +217,7 @@ namespace ProjectBootstrap
         internal static string[] BuildScenes()
         {
             MaterialAssets.Ensure();
+            LicenseFiles.Ensure();
             if (!DemoScenes.EnsureAll())
             {
                 Debug.LogError("[StereoBuilder] A demo's setup is wrong (see the [DemoScenes] errors above).");

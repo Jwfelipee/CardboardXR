@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Events;
+using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 using UnityEngine.XR.ARFoundation;
@@ -13,7 +14,8 @@ namespace CardboardXR.Stereo
     // "switch viewer" flow, and remembers it between launches. A button at the top right, where
     // Cardboard apps put their settings gear, opens a full-screen camera view. The stereo view is
     // paused while scanning, and the AR session and camera are switched on for it, then put back as
-    // they were: off, unless ArPoseSource is tracking with them.
+    // they were: off, unless ArPoseSource is tracking with them. The same menu opens the Licenses
+    // page, the third-party notices and license text the app carries.
     public class ViewerSetupController : MonoBehaviour
     {
         const string k_SavedViewerKey = "CardboardXR.ViewerUrl";
@@ -42,6 +44,8 @@ namespace CardboardXR.Stereo
         bool m_Resolving;
         bool m_SessionWasEnabled;
         bool m_CameraWasEnabled;
+        RectTransform m_Root;
+        GameObject m_LicensesPanel;
 
         void Awake()
         {
@@ -72,6 +76,11 @@ namespace CardboardXR.Stereo
             // from elsewhere, so the label follows it rather than only the button's own presses.
             if (m_ShownMono != m_Rig.IsMono)
                 UpdateViewLabel();
+
+            // Android's back gesture arrives as Escape.
+            if (m_LicensesPanel != null && m_LicensesPanel.activeSelf && Keyboard.current != null &&
+                Keyboard.current.escapeKey.wasPressedThisFrame)
+                ShowLicenses(false);
         }
 
         void LoadSavedViewer()
@@ -130,6 +139,26 @@ namespace CardboardXR.Stereo
         {
             M3Fade.Hide(m_Menu);
             SetScanning(true);
+        }
+
+        void ChooseLicenses()
+        {
+            M3Fade.Hide(m_Menu);
+            ShowLicenses(true);
+        }
+
+        // Full screen over the view, which pauses while it's open, as it does for the QR scanner.
+        // Made the first time it's opened, since it lays out a lot of text.
+        void ShowLicenses(bool show)
+        {
+            if (show && m_LicensesPanel == null)
+                m_LicensesPanel = BuildLicensesPanel(m_Root);
+            if (m_LicensesPanel == null)
+                return;
+            m_LicensesPanel.SetActive(show);
+            m_SettingsButton.SetActive(!show);
+            m_Rig.enabled = !show;
+            Debug.Log(show ? "[Viewer] Licenses opened" : "[Viewer] Licenses closed");
         }
 
         // The button says which view it would switch to, not which one it's in.
@@ -227,25 +256,28 @@ namespace CardboardXR.Stereo
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 1f;
             var root = (RectTransform)canvasObject.transform;
+            m_Root = root;
 
             // One small settings button in the corner, clear of the alignment marker at the bottom
             // center and covering as little of the view as it can: with the phone in a viewer it's
-            // all that's left on screen. It opens a menu below it with Set viewer and the switch between
-            // the viewer's two eye views and one view filling the screen. Both are here rather than on
-            // the gaze panel because they're pressed with the phone in hand, out of the viewer, where a
-            // world-space panel can't be reached.
+            // all that's left on screen. It opens a menu below it with Set viewer, the switch between
+            // the viewer's two eye views and one view filling the screen, and Licenses. They're here
+            // rather than on the gaze panel because they're pressed with the phone in hand, out of the
+            // viewer, where a world-space panel can't be reached.
             var corner = Frame("Corner", root, new Vector2(1f, 1f), new Vector2(-12f, -12f), new Vector2(40f, 40f));
             m_SettingsButton = M3.IconButton("Settings", corner, "settings", M3Button.Variant.Tonal, Vector2.zero, ToggleMenu, 40f).gameObject;
-            var menuFrame = Frame("Menu Frame", root, new Vector2(1f, 1f), new Vector2(-12f, -60f), new Vector2(200f, 188f));
-            var menu = M3.Surface("Menu", menuFrame, Vector2.zero, new Vector2(200f, 188f), M3Theme.SurfaceContainer, M3Theme.k_ShapeSmall);
-            M3.Button("Set viewer", menu.rectTransform, "Set viewer", M3Button.Variant.Text, new Vector2(0f, 60f), ChooseSetViewer,
+            var menuFrame = Frame("Menu Frame", root, new Vector2(1f, 1f), new Vector2(-12f, -60f), new Vector2(200f, 248f));
+            var menu = M3.Surface("Menu", menuFrame, Vector2.zero, new Vector2(200f, 248f), M3Theme.SurfaceContainer, M3Theme.k_ShapeSmall);
+            M3.Button("Set viewer", menu.rectTransform, "Set viewer", M3Button.Variant.Text, new Vector2(0f, 90f), ChooseSetViewer,
                 "qr_code_scanner", 184f);
-            m_View = M3.Button("View", menu.rectTransform, "Phone view", M3Button.Variant.Text, new Vector2(0f, 0f), ToggleView,
+            m_View = M3.Button("View", menu.rectTransform, "Phone view", M3Button.Variant.Text, new Vector2(0f, 30f), ToggleView,
                 "smartphone", 184f);
             // The settings panel is summoned by looking at a palm and pinching; this is for when there's
             // no hand to do it with.
-            M3.Button("Open settings", menu.rectTransform, "Open settings", M3Button.Variant.Text, new Vector2(0f, -60f),
+            M3.Button("Open settings", menu.rectTransform, "Open settings", M3Button.Variant.Text, new Vector2(0f, -30f),
                 ChooseOpenSettings, "settings", 184f);
+            M3.Button("Licenses", menu.rectTransform, "Licenses", M3Button.Variant.Text, new Vector2(0f, -90f),
+                ChooseLicenses, "gavel", 184f);
             m_Menu = menuFrame.gameObject;
             m_Menu.AddComponent<M3Fade>();
             m_Menu.SetActive(false);
@@ -282,6 +314,69 @@ namespace CardboardXR.Stereo
             m_Snackbar = snackbar.gameObject;
             m_Snackbar.AddComponent<M3Fade>();
             m_Snackbar.SetActive(false);
+        }
+
+        // The Licenses page: a title and close button along the top, and the notices and license text
+        // below, scrolled by dragging. Laid out in canvas units (k_DpOnScreen a dp) so the text can
+        // run the screen's full width. Its surface takes taps, so they don't click the view behind.
+        GameObject BuildLicensesPanel(RectTransform root)
+        {
+            var panel = new GameObject("Licenses Panel", typeof(Image));
+            panel.transform.SetParent(root, false);
+            var panelRect = (RectTransform)panel.transform;
+            Stretch(panelRect);
+            panel.GetComponent<Image>().color = M3Theme.Surface;
+
+            var title = Frame("Title", panelRect, new Vector2(0f, 1f), new Vector2(24f, -12f), new Vector2(400f, 40f));
+            M3.Text("Title", title, "Licenses", M3Theme.Type.HeadlineSmall, Vector2.zero, new Vector2(400f, 40f), null,
+                TextAlignmentOptions.Left);
+            var close = Frame("Close", panelRect, new Vector2(1f, 1f), new Vector2(-12f, -12f), new Vector2(40f, 40f));
+            M3.IconButton("Close", close, "close", M3Button.Variant.Tonal, Vector2.zero, () => ShowLicenses(false), 40f);
+
+            var viewport = new GameObject("Viewport", typeof(Image), typeof(RectMask2D), typeof(ScrollRect));
+            viewport.transform.SetParent(panelRect, false);
+            var viewportRect = (RectTransform)viewport.transform;
+            Stretch(viewportRect);
+            viewportRect.offsetMin = new Vector2(24f, 0f) * k_DpOnScreen;
+            viewportRect.offsetMax = new Vector2(-24f, -64f) * k_DpOnScreen;
+            // Invisible, but it's what a drag lands on between the lines of text.
+            viewport.GetComponent<Image>().color = Color.clear;
+
+            var content = new GameObject("Content", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+            content.transform.SetParent(viewportRect, false);
+            var contentRect = (RectTransform)content.transform;
+            contentRect.anchorMin = new Vector2(0f, 1f);
+            contentRect.anchorMax = new Vector2(1f, 1f);
+            contentRect.pivot = new Vector2(0.5f, 1f);
+            contentRect.sizeDelta = Vector2.zero;
+            var layout = content.GetComponent<VerticalLayoutGroup>();
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            layout.spacing = 16f * k_DpOnScreen;
+            layout.padding = new RectOffset(0, 0, 0, Mathf.RoundToInt(24f * k_DpOnScreen));
+            content.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var scroll = viewport.GetComponent<ScrollRect>();
+            scroll.viewport = viewportRect;
+            scroll.content = contentRect;
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Elastic;
+            scroll.scrollSensitivity = 40f;
+
+            var blocks = LicenseText.Load();
+            if (blocks.Count == 0)
+                blocks.Add("<noparse>The licenses are in THIRD_PARTY_NOTICES.md and LICENSE at github.com/brenpoly/CardboardXR.</noparse>");
+            blocks.Add("<noparse>Source code: github.com/brenpoly/CardboardXR</noparse>");
+            for (var i = 0; i < blocks.Count; i++)
+            {
+                var text = M3.Text($"Block {i}", contentRect, blocks[i], M3Theme.Type.BodyMedium, Vector2.zero, Vector2.zero,
+                    M3Theme.OnSurfaceVariant, TextAlignmentOptions.TopLeft);
+                text.fontSize *= k_DpOnScreen;
+                text.overflowMode = TextOverflowModes.Overflow;
+            }
+            Debug.Log($"[Viewer] Licenses page: {blocks.Count} blocks");
+            return panel;
         }
 
         // How long the menu stays open without a choice, in seconds.

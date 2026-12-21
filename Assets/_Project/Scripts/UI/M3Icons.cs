@@ -53,6 +53,7 @@ namespace CardboardXR.UI
             ["front_hand"] = 0xe769,
             ["apps"] = 0xe5c3,
             ["bolt"] = 0xea0b,
+            ["gavel"] = 0xe90e,
         };
 
         // The icon's character, for a TMP text set in the icon font; empty for an unknown name.
