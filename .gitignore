@@ -71,3 +71,7 @@ crashlytics-build.properties
 /[Aa]ssets/StreamingAssets/*.mp4.meta
 !/[Aa]ssets/StreamingAssets/Sample_*.mp4
 !/[Aa]ssets/StreamingAssets/Sample_*.mp4.meta
+
+# The app icon for your own builds (AppIcon.cs, Tools/release_ios.sh); not part of the repository
+/[Aa]ssets/_Project/Branding/
+/[Aa]ssets/_Project/Branding.meta

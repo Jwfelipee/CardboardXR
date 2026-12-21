@@ -88,6 +88,9 @@ namespace ProjectBootstrap
             var development = System.Environment.GetEnvironmentVariable("CARDBOARDXR_DEVELOPMENT") == "1";
             var version = PlayerSettings.bundleVersion;
             var versionCode = PlayerSettings.Android.bundleVersionCode;
+            var buildNumber = PlayerSettings.iOS.buildNumber;
+            var team = PlayerSettings.iOS.appleDeveloperTeamID;
+            AppIcon.Apply();
             if (!ApplyRelease(target))
             {
                 EditorApplication.Exit(1);
@@ -103,6 +106,8 @@ namespace ProjectBootstrap
             // Not left in ProjectSettings, so local builds go back to Unity's debug key.
             PlayerSettings.bundleVersion = version;
             PlayerSettings.Android.bundleVersionCode = versionCode;
+            PlayerSettings.iOS.buildNumber = buildNumber;
+            PlayerSettings.iOS.appleDeveloperTeamID = team;
             PlayerSettings.Android.useCustomKeystore = false;
             PlayerSettings.Android.keystoreName = "";
             PlayerSettings.Android.keyaliasName = "";
@@ -113,28 +118,29 @@ namespace ProjectBootstrap
             EditorApplication.Exit(summary.result == BuildResult.Succeeded ? 0 : 1);
         }
 
-        // For published builds (Tools/release_android.sh). CARDBOARDXR_VERSION (1.2.3) sets the version
-        // and, on Android, a version code that rises with it (10203), so updates install over older
-        // releases. CARDBOARDXR_KEYSTORE signs the APK with that keystore instead of Unity's debug key,
-        // which differs on every machine; its password comes in CARDBOARDXR_KEYSTORE_PASS (also the key's,
-        // as in a PKCS12 keystore) and the key's alias in CARDBOARDXR_KEY_ALIAS, by default cardboardxr.
-        // False if they're set wrong, rather than shipping a build signed with the wrong key.
+        // For published builds (Tools/release_android.sh, Tools/release_ios.sh). CARDBOARDXR_VERSION
+        // (1.2.3) sets the version and a version code that rises with it (10203), so updates install
+        // over older releases. CARDBOARDXR_KEYSTORE signs the APK with that keystore instead of Unity's
+        // debug key, which differs on every machine; its password comes in CARDBOARDXR_KEYSTORE_PASS
+        // (also the key's, as in a PKCS12 keystore) and the key's alias in CARDBOARDXR_KEY_ALIAS, by
+        // default cardboardxr. False if they're set wrong, rather than shipping a build signed with the
+        // wrong key.
         static bool ApplyRelease(BuildTarget target)
         {
             var version = System.Environment.GetEnvironmentVariable("CARDBOARDXR_VERSION");
             if (!string.IsNullOrWhiteSpace(version))
             {
-                var parts = version.Trim().Split('.');
-                if (parts.Length != 3 || !int.TryParse(parts[0], out var major) || !int.TryParse(parts[1], out var minor) ||
-                    !int.TryParse(parts[2], out var patch) || minor > 99 || patch > 99)
+                if (!TryVersionCode(version, out var code))
                 {
                     Debug.LogError($"[Build] CARDBOARDXR_VERSION {version} isn't major.minor.patch (minor and patch under 100)");
                     return false;
                 }
                 PlayerSettings.bundleVersion = version.Trim();
-                PlayerSettings.Android.bundleVersionCode = major * 10000 + minor * 100 + patch;
+                PlayerSettings.Android.bundleVersionCode = code;
                 Debug.Log($"[Build] Version {PlayerSettings.bundleVersion} ({PlayerSettings.Android.bundleVersionCode})");
             }
+            if (target == BuildTarget.iOS)
+                return ApplyIos();
 
             var keystore = System.Environment.GetEnvironmentVariable("CARDBOARDXR_KEYSTORE");
             if (target != BuildTarget.Android || string.IsNullOrWhiteSpace(keystore))
@@ -152,6 +158,58 @@ namespace ProjectBootstrap
             PlayerSettings.Android.keyaliasName = string.IsNullOrWhiteSpace(alias) ? "cardboardxr" : alias.Trim();
             PlayerSettings.Android.keyaliasPass = password;
             Debug.Log($"[Build] Signing with {System.IO.Path.GetFileName(keystore)}, key {PlayerSettings.Android.keyaliasName}");
+            return true;
+        }
+
+        // App Store Connect takes each build number once per version and wants it higher than the last,
+        // so the build number is the version code (1.2.3 is 10203). CARDBOARDXR_BUILD=2 uploads another
+        // build of the same version as 10203.2, which sorts after 10203 and before 1.2.4's 10204.
+        // CARDBOARDXR_TEAM_ID is the 10-character Apple team that signs the app (developer.apple.com,
+        // Membership details). It goes into the Xcode project so Xcode needn't ask, but not into
+        // ProjectSettings, since everyone who builds the app signs with a team of their own.
+        static bool ApplyIos()
+        {
+            if (!TryVersionCode(PlayerSettings.bundleVersion, out var code))
+            {
+                Debug.LogError($"[Build] Version {PlayerSettings.bundleVersion} isn't major.minor.patch (minor and patch under 100)");
+                return false;
+            }
+            var build = System.Environment.GetEnvironmentVariable("CARDBOARDXR_BUILD");
+            var number = code.ToString();
+            if (!string.IsNullOrWhiteSpace(build))
+            {
+                if (!int.TryParse(build.Trim(), out var n) || n < 1)
+                {
+                    Debug.LogError($"[Build] CARDBOARDXR_BUILD {build} isn't a whole number from 1");
+                    return false;
+                }
+                number = $"{code}.{n}";
+            }
+            PlayerSettings.iOS.buildNumber = number;
+
+            var team = System.Environment.GetEnvironmentVariable("CARDBOARDXR_TEAM_ID")?.Trim();
+            if (!string.IsNullOrEmpty(team))
+            {
+                if (!System.Text.RegularExpressions.Regex.IsMatch(team, "^[A-Z0-9]{10}$"))
+                {
+                    Debug.LogError($"[Build] CARDBOARDXR_TEAM_ID {team} isn't a 10-character Apple team id");
+                    return false;
+                }
+                PlayerSettings.iOS.appleDeveloperTeamID = team;
+            }
+            Debug.Log($"[Build] iOS version {PlayerSettings.bundleVersion}, build {number}, " +
+                      (string.IsNullOrEmpty(team) ? "no team (pick one in Xcode)" : $"team {team}"));
+            return true;
+        }
+
+        static bool TryVersionCode(string version, out int code)
+        {
+            code = 0;
+            var parts = (version ?? "").Trim().Split('.');
+            if (parts.Length != 3 || !int.TryParse(parts[0], out var major) || !int.TryParse(parts[1], out var minor) ||
+                !int.TryParse(parts[2], out var patch) || major < 0 || minor < 0 || patch < 0 || minor > 99 || patch > 99)
+                return false;
+            code = major * 10000 + minor * 100 + patch;
             return true;
         }
 

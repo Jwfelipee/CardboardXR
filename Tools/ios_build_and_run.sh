@@ -56,11 +56,12 @@ if [ -z "$UDID" ]; then
 fi
 echo "== iPhone $UDID"
 
-# The team the certificate belongs to, so Xcode can sign without being asked. Override with TEAM=...
+# The team the certificate belongs to, so Xcode can sign without being asked. Override with
+# CARDBOARDXR_TEAM_ID=... (which the Unity export also writes into the Xcode project) or TEAM=...
 # Missing isn't fatal: xcodebuild can make a certificate itself from a signed-in Apple ID, and
 # Xcode's own UI is the surest way to set it up the first time.
-TEAM=${TEAM:-$(security find-certificate -c "Apple Development" -p 2>/dev/null \
-    | openssl x509 -noout -subject 2>/dev/null | sed -n 's/.*OU *= *\([A-Z0-9]\{10\}\).*/\1/p')}
+TEAM=${TEAM:-${CARDBOARDXR_TEAM_ID:-$(security find-certificate -c "Apple Development" -p 2>/dev/null \
+    | openssl x509 -noout -subject 2>/dev/null | sed -n 's/.*OU *= *\([A-Z0-9]\{10\}\).*/\1/p')}}
 if [ -n "$TEAM" ]; then
     echo "== team $TEAM"
     TEAM_SETTING=(DEVELOPMENT_TEAM=$TEAM)
@@ -84,7 +85,8 @@ if [ $XCODE_STATUS -ne 0 ]; then
     echo "Xcode build failed; the full output is in $LOGS/xcode.log. Nothing was installed."
     exit 1
 fi
-APP=$(ls -d $DERIVED/Build/Products/Debug-iphoneos/*.app 2>/dev/null | head -1)
+# The newest: a renamed app leaves the old one's .app behind in the derived data.
+APP=$(ls -td $DERIVED/Build/Products/Debug-iphoneos/*.app 2>/dev/null | head -1)
 [ -n "$APP" ] || { echo "No .app built; see the Xcode output above."; exit 1; }
 
 echo "== install"

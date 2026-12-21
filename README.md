@@ -91,6 +91,19 @@ it and run `ios_launch.sh`.
 and contents, and makes a draft GitHub release with it to review and publish. The script's header
 says where the keystore and its password go.
 
+`CARDBOARDXR_TEAM_ID=ABCDE12345 zsh Tools/release_ios.sh 1.2.3` does the same for TestFlight: it
+builds from a fresh clone, checks the app icon, the videos and the Info.plist, and archives the app
+signed by your Apple team (the 10-character id under Membership details on developer.apple.com).
+The archive opens in Xcode's Organizer, where Distribute App uploads it. App Store Connect takes
+each build number once: the build number follows the version (1.2.3 is build 10203), so to upload
+another build of the same version add `CARDBOARDXR_BUILD=2` (build 10203.2).
+
+The repository has no app icon; builds without one get Unity's. To give yours one, save a square
+1024 px PNG with no transparency as `Assets/_Project/Branding/AppIcon.png`, and optionally
+`AppIcon-Dark.png` (transparent background) and `AppIcon-Tinted.png` (grayscale on black) beside it
+for the iPhone's dark and tinted icons. Git ignores that folder, and `release_ios.sh` copies it into
+its clone. App Store Connect refuses an upload without the icon.
+
 ### Launch options
 
 Development overrides, given the same way on both platforms after the script's own arguments:
