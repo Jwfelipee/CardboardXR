@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extruded Reality: Privacy Policy</title>
+<meta name="description" content="What the Extruded Reality app does with your data: it collects none.">
+<style>
+/* System fonts only, so reading the privacy policy makes no requests to anyone else. */
+:root{
+  --bg:#f3f1ee; --surface:#ffffff; --ink:#1b1d24; --muted:#636775; --line:#d9d6d1; --accent:#c2541f;
+  --f-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#12141a; --surface:#1b1e26; --ink:#eceae6; --muted:#9a9eab; --line:#2e323d; --accent:#f0783c; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--f-body)}
+main{max-width:44rem;margin:0 auto;padding:3rem 1.25rem 4rem}
+.eyebrow{font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0}
+h1{font-size:2.2rem;line-height:1.1;margin:.3rem 0 .4rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+.summary{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:.6rem;padding:1rem 1.25rem;margin:0 0 2rem}
+.summary p{margin:0}
+h2{font-size:1.25rem;margin:2.2rem 0 .5rem}
+p,ul{margin:.5rem 0}
+ul{padding-left:1.3rem}
+li{margin:.3rem 0}
+a{color:var(--accent)}
+code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--surface);border:1px solid var(--line);border-radius:.3rem;padding:0 .3rem}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Extruded Reality</p>
+  <h1>Privacy Policy</h1>
+  <p class="meta">Effective December 21, 2026</p>
+
+  <div class="summary">
+    <p><strong>In short:</strong> Extruded Reality collects no personal data. It has no accounts, ads,
+    analytics or tracking. The camera and sensors are used only on your phone, and nothing they see
+    is stored or sent anywhere.</p>
+  </div>
+
+  <p>Extruded Reality is a phone app for 3D-printed and other phone headsets, built from the
+  open-source <a href="https://github.com/brenpoly/CardboardXR">CardboardXR</a> project. This policy
+  covers the iPhone app, including test builds handed out through Apple's TestFlight, and the
+  Android app.</p>
+
+  <h2>What we collect</h2>
+  <p>Nothing. The app doesn't ask who you are, and the developer receives no data from it. Unity's
+  analytics, crash reporting and diagnostics services are turned off in the app.</p>
+
+  <h2>The camera, depth and motion sensors</h2>
+  <p>The app needs the camera to follow your head and hands, to show the room around you
+  (passthrough), and to read a viewer's QR code. On iPhones with LiDAR it also reads depth to judge
+  how far away your hand is. It reads the motion sensors to follow your head.</p>
+  <ul>
+    <li>Camera images, depth and sensor readings are processed on the phone as they arrive.</li>
+    <li>They are never recorded, saved or sent anywhere.</li>
+  </ul>
+
+  <h2>What stays on your phone</h2>
+  <ul>
+    <li><strong>Your viewer settings</strong>, such as the headset profile you choose, so you
+    needn't set it up again.</li>
+    <li><strong>A session log</strong> of tracking and performance figures (frame rates, tracking
+    status, device temperature state), used to fix problems. It holds nothing personal, each launch
+    starts a new one and keeps only the last, and it never leaves the phone unless you copy it off
+    yourself. On
+    iPhone you can see it in the app's folder in the Files app.</li>
+    <li><strong>Videos you add</strong> to the app's Videos folder for the video demo.</li>
+  </ul>
+  <p>Deleting the app deletes all of these.</p>
+
+  <h2>When the app goes online</h2>
+  <p>The app works offline. It only connects to the internet when you ask it to:</p>
+  <ul>
+    <li><strong>Scanning a viewer's QR code.</strong> If the code holds a short link, the app follows
+    it over HTTPS, through at most five redirects, to find the viewer's settings, as Google's own
+    Cardboard apps do. Nothing else is sent; the services along the way see an ordinary web request,
+    as from a browser.</li>
+    <li><strong>Google Drive videos.</strong> If you list Google Drive links in a
+    <code>videos.txt</code> file in the app's Videos folder, each video downloads from Google Drive
+    the first time you play it. Google's privacy policy covers that download.</li>
+  </ul>
+
+  <h2>TestFlight</h2>
+  <p>If you install a test build through TestFlight, Apple runs TestFlight and handles your data
+  under its own privacy policy. Apple shares some information with the developer: for example how
+  many people installed the build, crash reports, and any feedback or screenshots you choose to
+  send. Depending on how you joined, that can include the name and email address you joined with.
+  The developer uses it only to run the test and fix problems, and doesn't share or sell it. See
+  <a href="https://www.apple.com/legal/privacy/">Apple's privacy policy</a> and the TestFlight app's
+  own privacy information.</p>
+
+  <h2>Children</h2>
+  <p>The app isn't directed at children under 13, and it collects no data from anyone.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, the new version will be posted on this page with a new effective date.
+  The app's source code is public, so anyone can check what it does.</p>
+
+  <h2>Contact</h2>
+  <p>Questions about privacy: open an issue at
+  <a href="https://github.com/brenpoly/CardboardXR/issues">github.com/brenpoly/CardboardXR/issues</a>.</p>
+
+  <footer>Extruded Reality, by Bren Poly.</footer>
+</main>
+</body>
+</html>
