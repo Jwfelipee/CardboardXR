@@ -172,7 +172,7 @@ PlayerSettings:
   applicationIdentifier:
     Android: com.brenpoly.cardboardxr
     Standalone: com.Unity-Technologies.com.unity.template.urp-blank
-    iPhone: com.brenpoly.cardboardxr
+    iPhone: com.brenpoly.extrudedreality
   buildNumber:
     Standalone: 0
     VisionOS: 0

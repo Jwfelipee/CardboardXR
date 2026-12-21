@@ -57,7 +57,9 @@ namespace ProjectBootstrap
             PlayerSettings.enableFrameTimingStats = true;
 
             var ios = NamedBuildTarget.iOS;
-            PlayerSettings.SetApplicationIdentifier(ios, "com.brenpoly.cardboardxr");
+            // Not Android's id: com.brenpoly.cardboardxr is held by the Apple team that first signed it,
+            // a free personal team, so the app's own team can't register it.
+            PlayerSettings.SetApplicationIdentifier(ios, "com.brenpoly.extrudedreality");
             PlayerSettings.SetScriptingBackend(ios, ScriptingImplementation.IL2CPP);
             // AR Foundation 6 needs iOS 12; 14 is where the LiDAR depth on the iPhone Pro arrived.
             PlayerSettings.iOS.targetOSVersionString = "14.0";

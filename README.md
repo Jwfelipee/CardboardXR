@@ -71,8 +71,9 @@ zsh Tools/ios_launch.sh                                      # iOS, relaunch wit
 
 Builds are release builds. For a development build (debuggable, with the Unity Profiler able to
 connect over the local network), set `CARDBOARDXR_DEVELOPMENT=1`. The app id is
-`com.brenpoly.cardboardxr`; an iOS bundle id belongs to the Apple team that first signed it, so to
-build for your own iPhone pick your own, the same way for every script:
+`com.brenpoly.cardboardxr` on Android and `com.brenpoly.extrudedreality` on iOS. An iOS bundle id
+belongs to the Apple team that first signed it, so to build for your own iPhone pick your own, the
+same way for every script:
 
 ```sh
 CARDBOARDXR_BUNDLE_ID=com.example.cardboardxr zsh Tools/ios_build_and_run.sh
