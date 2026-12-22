@@ -42,10 +42,13 @@ The pages are in `docs/`, served by GitHub Pages.
 
 ## Install
 
-For Android, download the APK from [Releases](https://github.com/brenpoly/CardboardXR/releases) on
-an ARCore phone (Android 10 or later, 64-bit, with Vulkan) and open it. Android asks you to allow
-installing apps from your browser or file manager. For iOS there's no download yet: build it from
-source, below.
+The **[download page](https://brenpoly.github.io/CardboardXR/download/)** has the app, called Extruded
+Reality, for both:
+
+- **iPhone** (iOS 15 or later): the beta on [TestFlight](https://testflight.apple.com/join/zNtv9HWy).
+- **Android** (an ARCore phone, Android 10 or later, 64-bit, with Vulkan): the APK, also under
+  [Releases](https://github.com/brenpoly/CardboardXR/releases). Android asks you to allow installing
+  apps from your browser or file manager.
 
 ## Requirements
 

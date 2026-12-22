@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get Extruded Reality for iPhone and Android</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="Install the free Extruded Reality beta: walk-around VR and hand tracking for a phone in a 3D-printed viewer.">
+<meta property="og:title" content="Get Extruded Reality for iPhone and Android">
+<meta property="og:description" content="Walk-around VR and hand tracking for a phone in a 3D-printed viewer. Free beta.">
+<style>
+/* The privacy page's look: system fonts, one accent, light and dark. */
+:root{
+  --bg:#f3f1ee; --surface:#ffffff; --ink:#1b1d24; --muted:#5d6170; --line:#d9d6d1; --accent:#b84d1a; --on-accent:#ffffff;
+  --f-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#12141a; --surface:#1b1e26; --ink:#eceae6; --muted:#a3a7b4; --line:#2e323d; --accent:#f0783c; --on-accent:#12141a; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--f-body)}
+main{max-width:58rem;margin:0 auto;padding:3rem 1.25rem 4rem}
+h1{font-size:clamp(2.1rem,6vw,3.2rem);line-height:1.05;letter-spacing:-.02em;margin:0 0 .8rem;text-wrap:balance}
+h2{font-size:1.35rem;line-height:1.2;margin:0 0 .5rem}
+p{margin:.5rem 0}
+a{color:var(--accent)}
+a:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:.3rem}
+.top{display:flex;gap:2.5rem;align-items:center;justify-content:space-between;margin-bottom:2.2rem}
+.lead{font-size:1.15rem;color:var(--muted);max-width:36rem;margin:0}
+.qr{display:none;flex:none;width:9.5rem;margin:0;text-align:center;font-size:.9rem;line-height:1.35;color:var(--muted)}
+.qr svg{display:block;width:100%;background:#fff;border-radius:.6rem;padding:.75rem;margin-bottom:.5rem}
+.phones{display:grid;gap:1.25rem}
+.phone{background:var(--surface);border:1px solid var(--line);border-radius:1rem;padding:1.5rem;display:flex;flex-direction:column}
+.needs{color:var(--muted);margin:0 0 1.1rem}
+.get{display:block;text-align:center;text-decoration:none;font-weight:650;font-size:1.1rem;padding:.85rem 1rem;border-radius:.7rem;background:var(--accent);color:var(--on-accent)}
+.get:hover{filter:brightness(1.08)}
+.file{min-height:1.5em;color:var(--muted);font-size:.9rem;text-align:center;margin:.5rem 0 0}
+ol{margin:1rem 0 0;padding-left:1.35rem}
+li{margin:.45rem 0}
+.more{margin-top:2.8rem;display:grid;gap:2rem 2.5rem}
+.more p{max-width:36rem}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.95rem;display:flex;flex-wrap:wrap;gap:.3rem 1.4rem}
+/* On a phone, its own download comes first (the script sets data-phone). */
+[data-phone="android"] #android{order:-1}
+@media (min-width:46rem){
+  .phones,.more{grid-template-columns:1fr 1fr}
+  .needs{min-height:3.1em}
+  html:not([data-phone]) .qr{display:block}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <h1>Get Extruded Reality</h1>
+      <p class="lead">Put your phone in a viewer, then walk around in VR or in your own room and use your
+      bare hands. It's a free beta, so expect some rough edges.</p>
+    </div>
+    <figure class="qr">
+      <svg viewBox="0 0 35 35" role="img" aria-label="QR code for this page" shape-rendering="crispEdges"><path d="M1 1h7v1h-7zM9 1h1v1h-1zM11 1h2v1h-2zM16 1h3v1h-3zM22 1h1v1h-1zM24 1h1v1h-1zM27 1h7v1h-7zM1 2h1v1h-1zM7 2h1v1h-1zM10 2h3v1h-3zM17 2h2v1h-2zM20 2h4v1h-4zM25 2h1v1h-1zM27 2h1v1h-1zM33 2h1v1h-1zM1 3h1v1h-1zM3 3h3v1h-3zM7 3h1v1h-1zM11 3h1v1h-1zM13 3h2v1h-2zM16 3h2v1h-2zM22 3h1v1h-1zM24 3h1v1h-1zM27 3h1v1h-1zM29 3h3v1h-3zM33 3h1v1h-1zM1 4h1v1h-1zM3 4h3v1h-3zM7 4h1v1h-1zM9 4h1v1h-1zM12 4h2v1h-2zM15 4h2v1h-2zM18 4h4v1h-4zM24 4h1v1h-1zM27 4h1v1h-1zM29 4h3v1h-3zM33 4h1v1h-1zM1 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM11 5h5v1h-5zM19 5h4v1h-4zM24 5h1v1h-1zM27 5h1v1h-1zM29 5h3v1h-3zM33 5h1v1h-1zM1 6h1v1h-1zM7 6h1v1h-1zM9 6h2v1h-2zM13 6h1v1h-1zM15 6h1v1h-1zM17 6h1v1h-1zM20 6h1v1h-1zM22 6h2v1h-2zM25 6h1v1h-1zM27 6h1v1h-1zM33 6h1v1h-1zM1 7h7v1h-7zM9 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM23 7h1v1h-1zM25 7h1v1h-1zM27 7h7v1h-7zM9 8h1v1h-1zM12 8h2v1h-2zM16 8h4v1h-4zM22 8h1v1h-1zM24 8h2v1h-2zM1 9h1v1h-1zM5 9h1v1h-1zM7 9h3v1h-3zM11 9h2v1h-2zM18 9h1v1h-1zM20 9h5v1h-5zM26 9h5v1h-5zM33 9h1v1h-1zM2 10h1v1h-1zM4 10h2v1h-2zM8 10h3v1h-3zM12 10h1v1h-1zM14 10h4v1h-4zM19 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM30 10h3v1h-3zM1 11h2v1h-2zM6 11h2v1h-2zM9 11h2v1h-2zM13 11h1v1h-1zM16 11h1v1h-1zM18 11h1v1h-1zM22 11h3v1h-3zM26 11h2v1h-2zM30 11h1v1h-1zM32 11h1v1h-1zM2 12h2v1h-2zM9 12h2v1h-2zM12 12h1v1h-1zM15 12h1v1h-1zM17 12h3v1h-3zM21 12h2v1h-2zM25 12h3v1h-3zM32 12h2v1h-2zM2 13h1v1h-1zM6 13h3v1h-3zM10 13h2v1h-2zM13 13h3v1h-3zM19 13h7v1h-7zM27 13h1v1h-1zM29 13h2v1h-2zM1 14h2v1h-2zM5 14h1v1h-1zM9 14h2v1h-2zM13 14h1v1h-1zM17 14h1v1h-1zM20 14h1v1h-1zM22 14h1v1h-1zM24 14h1v1h-1zM26 14h1v1h-1zM31 14h1v1h-1zM1 15h3v1h-3zM7 15h1v1h-1zM17 15h1v1h-1zM20 15h1v1h-1zM22 15h1v1h-1zM24 15h1v1h-1zM26 15h3v1h-3zM32 15h1v1h-1zM3 16h1v1h-1zM8 16h3v1h-3zM12 16h2v1h-2zM18 16h1v1h-1zM20 16h4v1h-4zM25 16h5v1h-5zM1 17h3v1h-3zM5 17h3v1h-3zM9 17h2v1h-2zM12 17h1v1h-1zM16 17h1v1h-1zM18 17h2v1h-2zM22 17h4v1h-4zM27 17h1v1h-1zM29 17h2v1h-2zM32 17h1v1h-1zM2 18h3v1h-3zM8 18h1v1h-1zM10 18h2v1h-2zM14 18h1v1h-1zM17 18h3v1h-3zM23 18h2v1h-2zM26 18h1v1h-1zM30 18h3v1h-3zM1 19h2v1h-2zM4 19h1v1h-1zM7 19h1v1h-1zM10 19h1v1h-1zM16 19h1v1h-1zM19 19h1v1h-1zM21 19h2v1h-2zM24 19h3v1h-3zM28 19h1v1h-1zM30 19h1v1h-1zM32 19h1v1h-1zM3 20h1v1h-1zM5 20h2v1h-2zM8 20h2v1h-2zM13 20h1v1h-1zM22 20h4v1h-4zM28 20h1v1h-1zM33 20h1v1h-1zM3 21h2v1h-2zM6 21h6v1h-6zM14 21h4v1h-4zM22 21h1v1h-1zM25 21h1v1h-1zM27 21h2v1h-2zM30 21h1v1h-1zM32 21h2v1h-2zM1 22h1v1h-1zM5 22h1v1h-1zM8 22h2v1h-2zM12 22h1v1h-1zM15 22h1v1h-1zM18 22h5v1h-5zM24 22h1v1h-1zM26 22h1v1h-1zM28 22h1v1h-1zM31 22h2v1h-2zM3 23h2v1h-2zM7 23h1v1h-1zM10 23h1v1h-1zM13 23h4v1h-4zM19 23h1v1h-1zM21 23h5v1h-5zM28 23h5v1h-5zM4 24h1v1h-1zM8 24h1v1h-1zM11 24h2v1h-2zM15 24h4v1h-4zM22 24h1v1h-1zM25 24h1v1h-1zM27 24h2v1h-2zM1 25h15v1h-15zM18 25h1v1h-1zM20 25h3v1h-3zM25 25h5v1h-5zM32 25h2v1h-2zM9 26h2v1h-2zM14 26h3v1h-3zM19 26h1v1h-1zM22 26h1v1h-1zM25 26h1v1h-1zM29 26h1v1h-1zM31 26h2v1h-2zM1 27h7v1h-7zM9 27h3v1h-3zM15 27h2v1h-2zM18 27h1v1h-1zM21 27h1v1h-1zM25 27h1v1h-1zM27 27h1v1h-1zM29 27h2v1h-2zM32 27h1v1h-1zM1 28h1v1h-1zM7 28h1v1h-1zM11 28h1v1h-1zM13 28h1v1h-1zM15 28h1v1h-1zM18 28h5v1h-5zM25 28h1v1h-1zM29 28h1v1h-1zM1 29h1v1h-1zM3 29h3v1h-3zM7 29h1v1h-1zM9 29h1v1h-1zM14 29h1v1h-1zM16 29h1v1h-1zM19 29h3v1h-3zM25 29h6v1h-6zM33 29h1v1h-1zM1 30h1v1h-1zM3 30h3v1h-3zM7 30h1v1h-1zM10 30h5v1h-5zM17 30h2v1h-2zM20 30h1v1h-1zM22 30h1v1h-1zM27 30h5v1h-5zM1 31h1v1h-1zM3 31h3v1h-3zM7 31h1v1h-1zM10 31h1v1h-1zM17 31h2v1h-2zM20 31h1v1h-1zM24 31h1v1h-1zM26 31h5v1h-5zM1 32h1v1h-1zM7 32h1v1h-1zM11 32h1v1h-1zM14 32h2v1h-2zM18 32h6v1h-6zM25 32h3v1h-3zM1 33h7v1h-7zM9 33h2v1h-2zM12 33h3v1h-3zM16 33h1v1h-1zM18 33h1v1h-1zM21 33h5v1h-5zM30 33h2v1h-2zM33 33h1v1h-1z"/></svg>
+      <figcaption>Scan to open this page on your phone</figcaption>
+    </figure>
+  </div>
+
+  <div class="phones">
+    <section class="phone" id="iphone">
+      <h2>iPhone</h2>
+      <p class="needs">iOS 15 or later. Tested on an iPhone 15 Pro.</p>
+      <a class="get" href="https://testflight.apple.com/join/zNtv9HWy">Join on TestFlight</a>
+      <p class="file">TestFlight is Apple's app for trying betas</p>
+      <ol>
+        <li>Install <a href="https://apps.apple.com/app/testflight/id899247664">TestFlight</a> from the App Store.</li>
+        <li>Come back here, tap <strong>Join on TestFlight</strong>, then accept and install.</li>
+        <li>Open Extruded Reality and allow the camera.</li>
+      </ol>
+    </section>
+
+    <section class="phone" id="android">
+      <h2>Android</h2>
+      <p class="needs">Android 10 or later, on a <a href="https://developers.google.com/ar/devices">phone that supports ARCore</a>. Tested on a Pixel 9 Pro.</p>
+      <a class="get" id="apk" href="https://github.com/brenpoly/CardboardXR/releases/latest">Download the APK</a>
+      <p class="file" id="apk-file">On GitHub, under Assets</p>
+      <ol>
+        <li>Tap <strong>Download the APK</strong> on your phone.</li>
+        <li>Open the file. Android asks you to allow installs from your browser; allow it and go back.</li>
+        <li>Open Extruded Reality and allow the camera.</li>
+      </ol>
+    </section>
+  </div>
+
+  <div class="more">
+    <section>
+      <h2>The viewer</h2>
+      <p>Use one that leaves the rear camera uncovered, because the app follows your head and hands
+      through it. You can
+      <a href="https://makerworld.com/en/models/3511377-mobile-vr-viewer-for-modern-smartphones">3D print mine</a>
+      and make a <a href="../door-generator/">door that fits your phone</a>.</p>
+      <p>No viewer yet? Tap the gear at the top right and choose <strong>Phone view</strong> to try it in your hand.</p>
+    </section>
+    <section>
+      <h2>Your first minute</h2>
+      <p>Clear some floor space first. Look around the room until the scan finishes, then look at a
+      demo and pinch your fingers in front of the camera to open it.</p>
+      <p>Take off the viewer if you feel dizzy or the phone gets hot.</p>
+    </section>
+    <section>
+      <h2>Tell me what broke</h2>
+      <p>On iPhone, take a screenshot in the app and share it as beta feedback. On Android,
+      <a href="https://github.com/brenpoly/CardboardXR/issues">open an issue on GitHub</a>. Your phone
+      model helps a lot.</p>
+    </section>
+    <section>
+      <h2>Updates</h2>
+      <p>TestFlight updates the iPhone app. On Android, come back here for new versions. If you have
+      an app called CardboardXR, this is the same one under its new name.</p>
+    </section>
+  </div>
+
+  <footer>
+    <span>Extruded Reality, by Bren Poly</span>
+    <a href="https://youtu.be/XtNmiTohUcs">Watch the video</a>
+    <a href="https://github.com/brenpoly/CardboardXR">Source code</a>
+    <a href="../privacy.html">Privacy policy</a>
+  </footer>
+</main>
+<script>
+const ua = navigator.userAgent;
+const phone = /Android/.test(ua) ? "android" : /iPhone/.test(ua) ? "iphone" : null;
+if (phone) document.documentElement.dataset.phone = phone;
+
+// The APK's name holds its version, so the button finds the newest one. If GitHub doesn't answer it
+// stays a link to the latest release's page.
+fetch("https://api.github.com/repos/brenpoly/CardboardXR/releases/latest")
+  .then(r => r.ok ? r.json() : Promise.reject(r.status))
+  .then(release => {
+    const apk = release.assets.find(a => a.name.endsWith(".apk"));
+    if (!apk) return;
+    document.getElementById("apk").href = apk.browser_download_url;
+    document.getElementById("apk-file").textContent =
+      `Version ${release.tag_name.replace(/^v/, "")}, ${Math.round(apk.size / 1e6)} MB`;
+  })
+  .catch(() => {});
+</script>
+</body>
+</html>
