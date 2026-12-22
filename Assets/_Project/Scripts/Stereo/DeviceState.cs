@@ -10,7 +10,9 @@ namespace CardboardXR.Stereo
     // showed why. On Android from PowerManager.getCurrentThermalStatus (API 29, the app's minimum) and
     // the display's supported modes, through JNI. Elsewhere, and if Android's calls fail, it reports
     // nothing. Each platform keeps its own names for the states, so the logs read as its documentation
-    // does; NominalThermalState is the one that means not warm at all.
+    // does; NominalThermalState is the one that means not warm at all, and ThermalSeverity puts both on
+    // one scale for the screen's indicator (ThermalOverlay). Android also gives the battery's
+    // temperature; iOS lets apps read no temperature at all.
     public static class DeviceState
     {
 #if UNITY_IOS && !UNITY_EDITOR
@@ -25,6 +27,9 @@ namespace CardboardXR.Stereo
             var other => other.ToString(),
         };
         public static int ScreenMaximumFramesPerSecond => CardboardXR_ScreenMaximumFramesPerSecond();
+        // Nominal, fair, serious and critical are already 0 to 3.
+        public static int ThermalSeverity => Mathf.Clamp(CardboardXR_ThermalState(), 0, 3);
+        public static float BatteryCelsius => float.NaN;
 
         [DllImport("__Internal")] static extern int CardboardXR_ThermalState();
         [DllImport("__Internal")] static extern int CardboardXR_ScreenMaximumFramesPerSecond();
@@ -33,6 +38,7 @@ namespace CardboardXR.Stereo
         static readonly string[] k_ThermalNames = { "none", "light", "moderate", "severe", "critical", "emergency", "shutdown" };
 
         static bool s_Initialized;
+        static AndroidJavaObject s_Activity;
         static AndroidJavaObject s_PowerManager;
         static int s_ScreenMaximum;
 
@@ -66,6 +72,51 @@ namespace CardboardXR.Stereo
             }
         }
 
+        // None 0; light 1 (Android says the user doesn't notice it yet); moderate 2; severe and above
+        // 3, where Android throttles. 0 when it can't be read.
+        public static int ThermalSeverity
+        {
+            get
+            {
+                Initialize();
+                if (s_PowerManager == null)
+                    return 0;
+                try
+                {
+                    return Mathf.Clamp(s_PowerManager.Call<int>("getCurrentThermalStatus"), 0, 3);
+                }
+                catch (AndroidJavaException)
+                {
+                    return 0;
+                }
+            }
+        }
+
+        // From the sticky ACTION_BATTERY_CHANGED broadcast, in tenths of a degree, as [Perf] reads it.
+        // NaN when it can't be read.
+        public static float BatteryCelsius
+        {
+            get
+            {
+                Initialize();
+                if (s_Activity == null)
+                    return float.NaN;
+                try
+                {
+                    using var filter = new AndroidJavaObject("android.content.IntentFilter", "android.intent.action.BATTERY_CHANGED");
+                    using var intent = s_Activity.Call<AndroidJavaObject>("registerReceiver", null, filter);
+                    if (intent == null)
+                        return float.NaN;
+                    var tenths = intent.Call<int>("getIntExtra", "temperature", int.MinValue);
+                    return tenths == int.MinValue ? float.NaN : tenths / 10f;
+                }
+                catch (AndroidJavaException)
+                {
+                    return float.NaN;
+                }
+            }
+        }
+
         // The fastest refresh rate among the display's modes. Modes don't change while the app runs, so
         // it's read once. While the camera runs Android holds the display lower than this (60 Hz on a
         // Pixel 9 Pro); [Frames] logs the rate it's actually at.
@@ -86,14 +137,16 @@ namespace CardboardXR.Stereo
             try
             {
                 using var unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
-                using var activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity");
-                s_PowerManager = activity.Call<AndroidJavaObject>("getSystemService", "power");
-                s_ScreenMaximum = ReadScreenMaximum(activity);
+                s_Activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity");
+                s_PowerManager = s_Activity.Call<AndroidJavaObject>("getSystemService", "power");
+                s_ScreenMaximum = ReadScreenMaximum(s_Activity);
             }
             catch (AndroidJavaException e)
             {
                 s_PowerManager?.Dispose();
                 s_PowerManager = null;
+                s_Activity?.Dispose();
+                s_Activity = null;
                 Debug.LogWarning($"[Thermal] No thermal status from Android: {e.Message.Split('\n')[0]}");
             }
         }
@@ -122,6 +175,8 @@ namespace CardboardXR.Stereo
         public const string NominalThermalState = "";
         public static string ThermalState => "";
         public static int ScreenMaximumFramesPerSecond => 0;
+        public static int ThermalSeverity => 0;
+        public static float BatteryCelsius => float.NaN;
 #endif
     }
 }
