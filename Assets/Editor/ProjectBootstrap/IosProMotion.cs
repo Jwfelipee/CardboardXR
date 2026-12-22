@@ -1,3 +1,6 @@
+// Only where the target is iOS: UnityEditor.iOS.Xcode comes with the iOS Build Support module, which
+// an Editor installed for Android alone (like game-ci's Android image, or a Linux machine) doesn't have.
+#if UNITY_IOS
 using System.IO;
 using UnityEditor;
 using UnityEditor.Build;
@@ -47,3 +50,4 @@ namespace ProjectBootstrap
         }
     }
 }
+#endif

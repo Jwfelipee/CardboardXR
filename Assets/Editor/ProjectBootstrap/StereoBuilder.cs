@@ -75,9 +75,18 @@ namespace ProjectBootstrap
         // A release build unless CARDBOARDXR_DEVELOPMENT=1: a development build is debuggable on
         // Android and lets the Unity Profiler connect over the local network. CARDBOARDXR_BUNDLE_ID
         // builds under another app id, since an iOS bundle id belongs to the Apple team that first
-        // signed it. The first scene is the one the app starts in.
+        // signed it; with CARDBOARDXR_APP_NAME ("Extruded Reality WIP") a test build installs beside
+        // the released app and shows apart from it on the home screen. The first scene is the one the
+        // app starts in.
         static void BuildAndExit(string[] scenePaths, string outputPath, BuildTarget target)
         {
+            var productName = PlayerSettings.productName;
+            var appName = System.Environment.GetEnvironmentVariable("CARDBOARDXR_APP_NAME");
+            if (!string.IsNullOrWhiteSpace(appName))
+            {
+                PlayerSettings.productName = appName.Trim();
+                Debug.Log($"[Build] App name {PlayerSettings.productName}");
+            }
             var bundleId = System.Environment.GetEnvironmentVariable("CARDBOARDXR_BUNDLE_ID");
             if (!string.IsNullOrWhiteSpace(bundleId))
             {
@@ -104,6 +113,7 @@ namespace ProjectBootstrap
                 options = development ? BuildOptions.Development : BuildOptions.None,
             });
             // Not left in ProjectSettings, so local builds go back to Unity's debug key.
+            PlayerSettings.productName = productName;
             PlayerSettings.bundleVersion = version;
             PlayerSettings.Android.bundleVersionCode = versionCode;
             PlayerSettings.iOS.buildNumber = buildNumber;
@@ -123,8 +133,11 @@ namespace ProjectBootstrap
         // over older releases. CARDBOARDXR_KEYSTORE signs the APK with that keystore instead of Unity's
         // debug key, which differs on every machine; its password comes in CARDBOARDXR_KEYSTORE_PASS
         // (also the key's, as in a PKCS12 keystore) and the key's alias in CARDBOARDXR_KEY_ALIAS, by
-        // default cardboardxr. False if they're set wrong, rather than shipping a build signed with the
-        // wrong key.
+        // default cardboardxr. In CI (.github/workflows/android-apk.yml) game-ci passes only its own
+        // variables into its container, so ANDROID_KEYSTORE_NAME, ANDROID_KEYSTORE_PASS,
+        // ANDROID_KEYALIAS_NAME and ANDROID_KEYALIAS_PASS stand in for them; game-ci writes the keystore
+        // into the project folder under that name. False if they're set wrong, rather than shipping a
+        // build signed with the wrong key.
         static bool ApplyRelease(BuildTarget target)
         {
             var version = System.Environment.GetEnvironmentVariable("CARDBOARDXR_VERSION");
@@ -142,23 +155,37 @@ namespace ProjectBootstrap
             if (target == BuildTarget.iOS)
                 return ApplyIos();
 
-            var keystore = System.Environment.GetEnvironmentVariable("CARDBOARDXR_KEYSTORE");
+            var keystore = Env("CARDBOARDXR_KEYSTORE", "ANDROID_KEYSTORE_NAME");
             if (target != BuildTarget.Android || string.IsNullOrWhiteSpace(keystore))
                 return true;
-            var password = System.Environment.GetEnvironmentVariable("CARDBOARDXR_KEYSTORE_PASS");
+            keystore = System.IO.Path.GetFullPath(keystore.Trim());
+            var password = Env("CARDBOARDXR_KEYSTORE_PASS", "ANDROID_KEYSTORE_PASS");
             if (!System.IO.File.Exists(keystore) || string.IsNullOrEmpty(password))
             {
-                Debug.LogError($"[Build] Keystore {keystore} missing, or CARDBOARDXR_KEYSTORE_PASS unset");
+                Debug.LogError($"[Build] Keystore {keystore} missing, or its password (CARDBOARDXR_KEYSTORE_PASS) unset");
                 return false;
             }
-            var alias = System.Environment.GetEnvironmentVariable("CARDBOARDXR_KEY_ALIAS");
+            var alias = Env("CARDBOARDXR_KEY_ALIAS", "ANDROID_KEYALIAS_NAME");
+            var aliasPassword = Env("ANDROID_KEYALIAS_PASS");
             PlayerSettings.Android.useCustomKeystore = true;
             PlayerSettings.Android.keystoreName = keystore;
             PlayerSettings.Android.keystorePass = password;
             PlayerSettings.Android.keyaliasName = string.IsNullOrWhiteSpace(alias) ? "cardboardxr" : alias.Trim();
-            PlayerSettings.Android.keyaliasPass = password;
+            PlayerSettings.Android.keyaliasPass = string.IsNullOrEmpty(aliasPassword) ? password : aliasPassword;
             Debug.Log($"[Build] Signing with {System.IO.Path.GetFileName(keystore)}, key {PlayerSettings.Android.keyaliasName}");
             return true;
+        }
+
+        // The first of these environment variables that's set, or null.
+        static string Env(params string[] names)
+        {
+            foreach (var name in names)
+            {
+                var value = System.Environment.GetEnvironmentVariable(name);
+                if (!string.IsNullOrEmpty(value))
+                    return value;
+            }
+            return null;
         }
 
         // App Store Connect takes each build number once per version and wants it higher than the last,

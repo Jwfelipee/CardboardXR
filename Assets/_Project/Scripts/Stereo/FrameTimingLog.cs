@@ -72,7 +72,8 @@ namespace CardboardXR.Stereo
         }
 
         // The thermal state, since Unity's iOS player caps the frame rate itself when it's serious
-        // or critical (see ProjectSetup), and the screen's maximum rate.
+        // or critical (see ProjectSetup) and Android may throttle the CPU and GPU, and the screen's
+        // maximum rate.
         static string DeviceText() => DeviceState.Supported
             ? $"; thermal state {DeviceState.ThermalState}, screen maximum {DeviceState.ScreenMaximumFramesPerSecond} fps"
             : "";

@@ -3,12 +3,13 @@ using UnityEngine;
 
 namespace CardboardXR.Stereo
 {
-    // Times the phone's heating: each change of iOS's thermal state, checked every second, logged with
-    // the time since launch and how long the last state lasted, so "how long until fair" is read
-    // straight off the log rather than from the 5 s [Frames] lines. A run only measures heating from
-    // cold if it started nominal and off the charger (charging heats the battery), so the state and
-    // battery at launch are logged first, and each change says whether that still holds. Only in iOS
-    // players (DeviceState); Android's thermal status is in [Perf]. Logs [Thermal].
+    // Times the phone's heating: each change of the platform's thermal state (DeviceState), checked
+    // every second, logged with the time since launch and how long the last state lasted, so "how long
+    // until fair" (iOS) or "until light" (Android) is read straight off the log rather than from the
+    // 5 s [Frames] lines. A run only measures heating from cold if it started nominal (Android's
+    // "none") and off the charger (charging heats the battery), so the state and battery at launch are
+    // logged first, and each change says whether that still holds. In iOS and Android players; on
+    // Android, [Perf] also logs the thermal headroom and battery temperature every 5 s. Logs [Thermal].
     //   iOS says nominal well before a phone has cooled, and apps can't read its temperature, so a run
     //   launched within k_CoolMinutes of the last one ending (or of being seen charging) doesn't count
     //   either: a run 3 min after a build on the charger reached fair in 1:22. The last time the app ran
@@ -42,7 +43,7 @@ namespace CardboardXR.Stereo
         {
             m_State = DeviceState.ThermalState;
             m_Since = Time.realtimeSinceStartup;
-            var why = m_State != "nominal" ? "not nominal" : Charging ? "charging" : WarmFrom();
+            var why = m_State != DeviceState.NominalThermalState ? "not nominal" : Charging ? "charging" : WarmFrom();
             m_FromCold = why == null;
             Debug.Log($"[Thermal] {m_State} at launch; {Battery()}" +
                       (m_FromCold ? "; timing the heating from cold" : $"; not a run from cold ({why}), so its times aren't comparable"));

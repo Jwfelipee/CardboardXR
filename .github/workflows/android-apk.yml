@@ -1,0 +1,133 @@
+# Builds the Android APK when a version tag (v0.0.1) is pushed, checks it, uploads it as a workflow
+# artifact, and attaches it to the tag's GitHub release. Run by hand (workflow_dispatch) it only
+# uploads the artifact. Like Tools/release_android.sh, it builds from the repository alone, so the APK
+# holds only the placeholder videos; the app icon isn't in the repository, so it gets Unity's.
+#
+# One-time setup: repo Settings > Secrets and variables > Actions, add
+#   UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD   as for the iOS workflow (https://game.ci/docs/github/activation)
+#   ANDROID_KEYSTORE_BASE64   the release keystore, base64 -w0 ~/.cardboardxr/release.keystore
+#   ANDROID_KEYSTORE_PASS     its password (also the key's, as in a PKCS12 keystore)
+#   ANDROID_KEYALIAS_NAME     optional, the key's alias; cardboardxr by default
+# Without the keystore a run by hand signs with the CI machine's debug key, which differs on every run,
+# so that APK won't install over any other; a tag's build fails instead of releasing one.
+#
+# Third-party actions are pinned to full commit SHAs (the comment is the tag it was resolved from).
+name: Android APK
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # needed to add the .apk to the release
+    env:
+      HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASS != '' }}
+      KEY_ALIAS: ${{ secrets.ANDROID_KEYALIAS_NAME || 'cardboardxr' }}
+    steps:
+      - name: Require the release keystore for a tag
+        if: startsWith(github.ref, 'refs/tags/') && env.HAS_KEYSTORE != 'true'
+        run: |
+          echo "::error::ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASS must be set to release an APK"
+          exit 1
+
+      # The Unity Android image and the project's Library don't fit in the runner's free space
+      # otherwise. The Android SDK stays: apksigner checks the signature below.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      # game-ci runs Unity in Docker and only passes its own env vars in, so the version goes into
+      # ProjectSettings directly, with the version code StereoBuilder.TryVersionCode gives it
+      # (1.2.3 is 10203), so updates install over older releases.
+      - name: Set version from tag
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          VERSION=${GITHUB_REF_NAME#v}
+          IFS=. read -r MAJOR MINOR PATCH <<< "$VERSION"
+          if [ "$MINOR" -gt 99 ] || [ "$PATCH" -gt 99 ]; then
+            echo "::error::$VERSION: minor and patch must be under 100"; exit 1
+          fi
+          CODE=$((10#$MAJOR * 10000 + 10#$MINOR * 100 + 10#$PATCH))
+          sed -i -E "s/^( *)bundleVersion: .*/\1bundleVersion: $VERSION/" ProjectSettings/ProjectSettings.asset
+          sed -i -E "s/^( *)AndroidBundleVersionCode: .*/\1AndroidBundleVersionCode: $CODE/" ProjectSettings/ProjectSettings.asset
+          grep -q "^ *bundleVersion: $VERSION\$" ProjectSettings/ProjectSettings.asset || { echo "::error::bundleVersion not set"; exit 1; }
+          grep -q "^ *AndroidBundleVersionCode: $CODE\$" ProjectSettings/ProjectSettings.asset || { echo "::error::version code not set"; exit 1; }
+          echo "Version $VERSION ($CODE)"
+
+      # game-ci writes the keystore into the project folder as androidKeystoreName and passes the
+      # ANDROID_KEY* variables in, which StereoBuilder.ApplyRelease reads.
+      - uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00 # v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 6000.6.8f1
+          targetPlatform: Android
+          buildMethod: ProjectBootstrap.StereoBuilder.BuildAndroid
+          versioning: None
+          allowDirtyBuild: true
+          androidKeystoreName: ${{ env.HAS_KEYSTORE == 'true' && 'release.keystore' || '' }}
+          androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          androidKeyaliasName: ${{ env.HAS_KEYSTORE == 'true' && env.KEY_ALIAS || '' }}
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+
+      # The APK is written to Builds/CardboardXR.apk (see StereoBuilder.AndroidApk), owned by the
+      # container's root, so it's copied rather than moved. Checks as Tools/release_android.sh does:
+      # signed with the release key, and the only videos in it are the placeholders. Also that ARCore
+      # made it in, since a build without it still runs, just with no AR.
+      - name: Check the APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        run: |
+          NAME=ExtrudedReality-${GITHUB_REF_NAME#v}.apk
+          [ "$GITHUB_REF_TYPE" = tag ] || NAME=ExtrudedReality-${GITHUB_SHA::7}.apk
+          cp Builds/CardboardXR.apk "$NAME"
+          echo "APK=$NAME" >> "$GITHUB_ENV"
+
+          # Listed once into a variable: under pipefail, grep -q or awk's exit closing a pipe early
+          # would fail the step.
+          FILES=$(unzip -Z1 "$NAME")
+          grep -q 'libUnityARCore\.so$' <<< "$FILES" || { echo "::error::ARCore missing from the APK"; exit 1; }
+          VIDEOS=$(grep -iE '\.(mp4|mov|m4v)$' <<< "$FILES" | grep -v '/Sample_' || true)
+          [ -z "$VIDEOS" ] || { echo "::error::Holds videos besides the placeholders: $VIDEOS"; exit 1; }
+
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner
+          CERTS=$("$APKSIGNER" verify --print-certs "$NAME")
+          SIGNED=$(awk '/certificate SHA-256 digest/ {print $NF; exit}' <<< "$CERTS")
+          if [ "$HAS_KEYSTORE" = true ]; then
+            KEYSTORE=$RUNNER_TEMP/release.keystore
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+            LISTING=$(keytool -list -keystore "$KEYSTORE" -storepass:env PASS -alias "$KEY_ALIAS" -v)
+            CERT=$(awk '/SHA256:/ {gsub(":", "", $2); print tolower($2); exit}' <<< "$LISTING")
+            rm -f "$KEYSTORE"
+            [ -n "$SIGNED" ] && [ "$SIGNED" = "$CERT" ] || { echo "::error::Not signed with the release key ($SIGNED)"; exit 1; }
+            echo "Signed with the release key ${CERT:0:16}…"
+          else
+            echo "::warning::Signed with the CI machine's debug key ($SIGNED); it won't install over other builds"
+          fi
+          echo "$(( $(stat -c%s "$NAME") / 1000000 )) MB, sha256 $(sha256sum "$NAME" | cut -d' ' -f1)"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: CardboardXR-apk
+          path: ${{ env.APK }}
+          if-no-files-found: error
+
+      # Adds the .apk to the tag's release, creating it if missing. No body or generate_release_notes
+      # is passed, so notes on a release made by hand are left alone.
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          files: ${{ env.APK }}

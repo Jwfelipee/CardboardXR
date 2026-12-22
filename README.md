@@ -95,6 +95,11 @@ it and run `ios_launch.sh`.
 and contents, and makes a draft GitHub release with it to review and publish. The script's header
 says where the keystore and its password go.
 
+GitHub Actions builds the APK too (`.github/workflows/android-apk.yml`): pushing a tag `v1.2.3`
+builds it with that version, makes the same checks, and attaches it to the tag's release, alongside
+the iOS workflow's unsigned `.ipa`. Run by hand, it only uploads the APK as a workflow artifact. It
+signs with the release keystore from the repository's secrets; the workflow's header lists them.
+
 `CARDBOARDXR_TEAM_ID=ABCDE12345 zsh Tools/release_ios.sh 1.2.3` does the same for TestFlight: it
 builds from a fresh clone, checks the app icon, the videos and the Info.plist, and archives the app
 signed by your Apple team (the 10-character id under Membership details on developer.apple.com).
