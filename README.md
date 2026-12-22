@@ -102,8 +102,10 @@ another build of the same version add `CARDBOARDXR_BUILD=2` (build 10203.2).
 The repository has no app icon; builds without one get Unity's. To give yours one, save a square
 1024 px PNG with no transparency as `Assets/_Project/Branding/AppIcon.png`, and optionally
 `AppIcon-Dark.png` (transparent background) and `AppIcon-Tinted.png` (grayscale on black) beside it
-for the iPhone's dark and tinted icons. Git ignores that folder, and `release_ios.sh` copies it into
-its clone. App Store Connect refuses an upload without the icon.
+for the iPhone's dark and tinted icons. Android builds make an adaptive icon from `AppIcon.png`, which
+launchers crop to a circle or their own shape, so keep its subject clear of the corners. Git ignores
+that folder, and the release scripts copy the icon into their clones. App Store Connect refuses an
+upload without the icon.
 
 ### Launch options
 

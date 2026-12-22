@@ -90,7 +90,7 @@ namespace ProjectBootstrap
             var versionCode = PlayerSettings.Android.bundleVersionCode;
             var buildNumber = PlayerSettings.iOS.buildNumber;
             var team = PlayerSettings.iOS.appleDeveloperTeamID;
-            AppIcon.Apply();
+            AppIcon.Apply(target);
             if (!ApplyRelease(target))
             {
                 EditorApplication.Exit(1);

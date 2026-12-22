@@ -3,7 +3,8 @@
 # draft GitHub release with it. Nothing is published until you open the draft on GitHub and publish it.
 #   zsh Tools/release_android.sh 1.0.0
 # Built from the clone, not this folder, so the APK holds what anyone can build from the repository:
-# only the placeholder videos, never local ones. Signed with your release keystore (not Unity's debug
+# only the placeholder videos, never local ones. The app icon, which isn't in the repository, is copied
+# in from this folder's Assets/_Project/Branding (see AppIcon.cs). Signed with your release keystore (not Unity's debug
 # key), which you keep outside the repository and back up: an update signed with any other key won't
 # install over a release. Its password is read from the macOS keychain:
 #   security add-generic-password -a cardboardxr -s cardboardxr-keystore -w
@@ -11,12 +12,14 @@
 # every asset, so it takes a while. Close the project in the Editor first.
 set -euo pipefail
 VERSION=${1:?usage: zsh Tools/release_android.sh 1.2.3}
+P=${0:A:h:h}
+BRANDING=Assets/_Project/Branding
 REPO=${CARDBOARDXR_REPO:-brenpoly/CardboardXR}
 U=${UNITY:-/Applications/Unity/Hub/Editor/6000.6.8f1/Unity.app/Contents/MacOS/Unity}
 KEYSTORE=${CARDBOARDXR_KEYSTORE:-$HOME/.cardboardxr/release.keystore}
 WORK=${TMPDIR:-/tmp}/cardboardxr-release
 TAG=v$VERSION
-APK=$WORK/CardboardXR-$VERSION.apk
+APK=$WORK/ExtrudedReality-$VERSION.apk
 SDK=${U:h:h:h:h}/PlaybackEngines/AndroidPlayer/SDK
 
 [ -f $KEYSTORE ] || { echo "No keystore at $KEYSTORE"; exit 1; }
@@ -30,6 +33,14 @@ rm -rf $WORK
 mkdir -p $WORK
 git clone --quiet --depth 1 https://github.com/$REPO.git $WORK/src
 COMMIT=$(git -C $WORK/src rev-parse HEAD)
+# The icon isn't in the repository (.gitignore), so it comes from this folder.
+if [ -f $P/$BRANDING/AppIcon.png ]; then
+    mkdir -p $WORK/src/$BRANDING
+    cp $P/$BRANDING/AppIcon.png $WORK/src/$BRANDING/
+    echo "   icon AppIcon.png"
+else
+    echo "   no $BRANDING/AppIcon.png: the app gets Unity's icon"
+fi
 
 echo "== building $VERSION from ${COMMIT:0:7}"
 # A folder that doesn't exist, so make_videos.sh copies nothing in.
@@ -53,7 +64,7 @@ SHA=$(shasum -a 256 $APK | cut -d' ' -f1)
 echo "signed with ${CERT:0:16}…, $(( $(stat -f%z $APK) / 1000000 )) MB, sha256 $SHA"
 
 echo "== draft release $TAG"
-gh release create $TAG $APK --repo $REPO --target $COMMIT --draft --title "CardboardXR $VERSION" --notes "\
+gh release create $TAG $APK --repo $REPO --target $COMMIT --draft --title "Extruded Reality $VERSION" --notes "\
 Android build of ${COMMIT:0:7}. Needs an ARCore phone (Android 10 or later, 64-bit, Vulkan).
 Download the APK on the phone and open it; Android asks you to allow installing apps from your browser or file manager.
 
